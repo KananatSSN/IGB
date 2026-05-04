@@ -113,6 +113,7 @@ def train(
 
     start_epoch  = 0
     best_val_acc = 0.0
+    best_val_loss = 1.0
     history      = []
 
     # ---- optional resume ---- #
@@ -161,12 +162,29 @@ def train(
                     "model"        : model.state_dict(),
                     "optimizer"    : optimizer.state_dict(),
                     "scheduler"    : scheduler.state_dict(),
+                    "best_val_loss": best_val_loss,
+                    "best_val_acc" : best_val_acc,
+                    "label2idx"    : label2idx,
+                },
+                output_dir / "best_model_acc.pth",
+            )
+            print(f"  ✓ Best model (acc) saved  (val_acc={best_val_acc:.4f})")
+
+        if val_loss <= best_val_loss:
+            best_val_loss = val_loss
+            torch.save(
+                {
+                    "epoch"        : epoch,
+                    "model"        : model.state_dict(),
+                    "optimizer"    : optimizer.state_dict(),
+                    "scheduler"    : scheduler.state_dict(),
+                    "best_val_loss": best_val_loss,
                     "best_val_acc" : best_val_acc,
                     "label2idx"    : label2idx,
                 },
                 output_dir / "best_model.pth",
             )
-            print(f"  ✓ Best model saved  (val_acc={best_val_acc:.4f})")
+            print(f"  ✓ Best model (loss) saved  (val_loss={best_val_loss:.4f})")
 
         # Always save latest checkpoint
         torch.save(
